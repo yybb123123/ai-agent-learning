@@ -1,0 +1,151 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Carson｜90分钟强化课｜Game State + BYOK API Key</title>
+<style>
+:root{--bg:#0b1020;--p:#121a2d;--p2:#18243b;--t:#eef4ff;--m:#a9b6cf;--b:#63a9ff;--g:#5fda9c;--y:#ffd36a;--r:#ff7f7f;--u:#a88eff}
+*{box-sizing:border-box}html{scroll-behavior:smooth}body{margin:0;background:var(--bg);color:var(--t);font-family:-apple-system,BlinkMacSystemFont,"Segoe UI","PingFang SC","Microsoft YaHei",sans-serif}
+header{position:sticky;top:0;z-index:10;background:#0b1020ee;border-bottom:1px solid #263653;padding:10px 14px}.top{max-width:1100px;margin:auto;display:flex;gap:12px;align-items:center;flex-wrap:wrap}h1{font-size:20px;margin:0}.sub{font-size:12px;color:var(--m)}.tools{margin-left:auto}
+button{border:1px solid #36527d;background:#17233a;color:#fff;border-radius:10px;padding:9px 12px;font-weight:800;cursor:pointer}.primary{background:var(--b);color:#08111e}
+.progress{max-width:1100px;margin:8px auto 0;height:8px;background:#202c45;border-radius:99px;overflow:hidden}.progress div{height:100%;width:0;background:linear-gradient(90deg,var(--b),var(--u))}
+main{max-width:1100px;margin:auto;padding:18px}section{background:var(--p);border:1px solid #24324e;border-radius:18px;padding:20px;margin:16px 0}h2{margin:0 0 12px}.hero{background:linear-gradient(135deg,#152342,#1b173a)}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:14px}.grid3{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}.grid4{display:grid;grid-template-columns:repeat(4,1fr);gap:10px}@media(max-width:760px){.grid2,.grid3,.grid4{grid-template-columns:1fr}.tools{margin-left:0}}
+.card,.vocab,.state,.panel{background:#101827;border:1px solid #2b3b5d;border-radius:14px;padding:14px}.vocab b{color:var(--b)}.vocab span{display:block;font-weight:800;margin-top:4px}.vocab small{display:block;color:var(--m);margin-top:6px}
+.rule,.tip,.warn,.answer{padding:12px 14px;border-radius:12px;margin:12px 0;line-height:1.6}.rule{background:#122a3e;border-left:5px solid var(--b)}.tip{background:#2b2510;border-left:5px solid var(--y)}.warn{background:#331b22;border-left:5px solid var(--r)}.answer{background:#101827;border:1px solid #293953}.hidden{display:none}
+.timeline{display:grid;grid-template-columns:repeat(5,1fr);gap:8px}.timeline div{background:#101827;border:1px solid #2b3b5d;border-radius:12px;padding:10px;text-align:center}.timeline b{display:block;color:var(--b);font-size:13px}.timeline span{font-size:12px;color:var(--m)}@media(max-width:760px){.timeline{grid-template-columns:1fr 1fr}}
+.sim{display:grid;grid-template-columns:1.15fr .85fr;gap:14px}@media(max-width:760px){.sim{grid-template-columns:1fr}}.story{background:#0f1726;border:1px solid #2b3b5d;border-radius:15px;padding:16px;line-height:1.7}.choices{display:grid;gap:8px;margin-top:12px}.choices button{text-align:left}.reset{background:#3b1d25}
+.state b{display:block;font-size:22px;margin-top:6px}.turn b{color:var(--b)}.health b{color:var(--g)}.location b{color:var(--y)}.items b{color:var(--u);font-size:17px}
+.quiz button{display:block;width:100%;text-align:left;margin:8px 0}.correct{background:#173a2d!important}.wrong{background:#432128!important}
+.bank,.zone{min-height:95px;background:#0f1726;border:2px dashed #334564;border-radius:14px;padding:12px}.zone-title{font-weight:900}.drag{display:inline-block;background:#17233a;border:1px solid #385174;border-radius:10px;padding:9px 11px;margin:5px;cursor:grab}
+.code{white-space:pre-wrap;background:#07101c;border:1px solid #213553;border-radius:14px;padding:14px;overflow:auto;font-family:ui-monospace,SFMono-Regular,Menlo,monospace;line-height:1.6}
+input,select{width:100%;padding:10px;border-radius:10px;border:1px solid #3b4e70;background:#0b1322;color:#fff;margin:6px 0 12px}.conn{padding:12px;background:#101827;border:1px solid #2b3b5d;border-radius:10px}
+.real{background:#10291f}.real label{display:flex;gap:8px;padding:6px 0}.real input{width:auto;margin:3px 0 0}.score{display:grid;grid-template-columns:repeat(4,1fr);gap:10px}.score div{background:#0f1726;border:1px solid #2b3b5d;border-radius:12px;padding:12px;text-align:center}.score b{display:block;font-size:22px}
+</style></head>
+<body>
+<header><div class="top"><div><h1>🎮 90分钟强化课｜Game State + 🔑 BYOK API Key</h1><div class="sub">程序记事实，玩家保护自己的 Key</div></div><div class="tools"><button onclick="location.reload()">重置</button> <button class="primary" onclick="showSummary()">学习总结</button></div></div><div class="progress"><div id="bar"></div></div></header>
+<main>
+<section class="hero"><h2>今天只解决两个问题</h2><div class="grid2"><div class="panel"><b style="color:var(--g)">① 游戏怎样记住玩家？</b><p>用 Game State 保存 turn / health / location / items。</p></div><div class="panel"><b style="color:var(--y)">② 朋友怎样安全连接自己的 AI？</b><p>用 BYOK：玩家输入自己的 API Key，并先做 Test Connection。</p></div></div><div class="rule">今天不做 AI 自动生成剧情。先把基础真正弄懂。</div></section>
+
+<section><h2>0｜90分钟路线图</h2><div class="timeline"><div><b>0–15 分</b><span>新词 + State</span></div><div><b>15–35 分</b><span>状态实验 + Restart</span></div><div><b>35–50 分</b><span>模块职责</span></div><div><b>50–70 分</b><span>BYOK + Test</span></div><div><b>70–90 分</b><span>错误 + 测试 + Git</span></div></div><button onclick="done(0)">开始课堂</button></section>
+
+<section><h2>1｜新单词：先听懂，不要求死背</h2><div class="grid3">
+<div class="vocab"><b>State</b><span>状态</span><small>游戏现在是什么情况。例：Health = 80。</small></div>
+<div class="vocab"><b>Initialize</b><span>初始化</span><small>第一次创建游戏时设置初始值。</small></div>
+<div class="vocab"><b>Reset</b><span>重置</span><small>玩过以后恢复初始状态。</small></div>
+<div class="vocab"><b>BYOK</b><span>自带 API Key</span><small>Bring Your Own Key：每个玩家使用自己的 Key。</small></div>
+<div class="vocab"><b>API</b><span>程序之间的接口</span><small>游戏通过 API 和 AI 服务通信。</small></div>
+<div class="vocab"><b>API Key</b><span>秘密访问钥匙</span><small>类似程序用的密码，不能上传 GitHub。</small></div>
+<div class="vocab"><b>Provider</b><span>服务提供商</span><small>提供 AI API 的平台。</small></div>
+<div class="vocab"><b>Request</b><span>请求</span><small>游戏发给 API 的数据。</small></div>
+<div class="vocab"><b>Response</b><span>响应</span><small>API 返回给游戏的结果。</small></div>
+<div class="vocab"><b>Timeout</b><span>超时</span><small>等太久仍没收到回复。</small></div>
+<div class="vocab"><b>Rate Limit</b><span>调用次数限制</span><small>短时间请求太多。</small></div>
+<div class="vocab"><b>Masked Input</b><span>隐藏输入</span><small>输入 Key 时显示圆点。</small></div>
+</div><button onclick="done(1)">新词读完</button></section>
+
+<section><h2>2｜Game State：什么叫事实？</h2><div class="quiz">
+<button onclick="pick(this,true,2)">✅ Health = 80 是游戏事实</button>
+<button onclick="pick(this,true,2)">✅ Player 有 silver_key 是游戏事实</button>
+<button onclick="pick(this,false,2)">❌ “地下室阴冷又恐怖”必须由程序保存成事实</button>
+</div><div class="rule">程序负责可靠事实；以后 AI 可以负责描述、NPC 对话和有趣选项。</div></section>
+
+<section><h2>3｜状态模拟器：连续操作</h2><div class="sim"><div class="story"><div id="story">你站在废弃魔法学院入口。</div><div class="choices">
+<button onclick="act('box')">A. 检查黑色盒子</button><button onclick="act('basement')">B. 进入地下室</button><button onclick="act('lab')">C. 进入实验室</button><button class="reset" onclick="restart()">Restart</button>
+</div></div><div><div class="grid2"><div class="state turn">TURN<b id="turn">1</b></div><div class="state health">HEALTH<b id="health">100</b></div><div class="state location">LOCATION<b id="location">entrance</b></div><div class="state items">ITEMS<b id="items">empty</b></div></div><div class="tip" id="log">建议：A → B → C → Restart。</div></div></div><button onclick="done(3)">我完成状态实验</button></section>
+
+<section><h2>4｜为什么需要 __init__ 和 reset？</h2><div class="grid2"><div><div class="code">def __init__(self):
+    self.turn = 1
+    self.health = 100
+    self.location = "entrance"
+    self.items = []</div><div class="tip">Initialize：第一次创建新游戏。</div></div><div><div class="code">def reset(self):
+    self.turn = 1
+    self.health = 100
+    self.location = "entrance"
+    self.items = []</div><div class="tip">Reset：玩过以后重新开始。</div></div></div><div class="quiz"><button onclick="pick(this,true,4)">✅ __init__ = 第一次出生；reset = 重新开始</button><button onclick="pick(this,false,4)">❌ 两个完全没必要同时存在</button></div></section>
+
+<section><h2>5｜模块职责：谁负责什么？</h2><div class="grid3"><div class="zone" data-zone="app"><div class="zone-title">app.py</div></div><div class="zone" data-zone="game"><div class="zone-title">game.py</div></div><div class="zone" data-zone="state"><div class="zone-title">game_state.py</div></div></div><div class="bank">
+<span class="drag" draggable="true" data-answer="app">接收浏览器请求、连接页面</span><span class="drag" draggable="true" data-answer="game">决定选择带来什么结果</span><span class="drag" draggable="true" data-answer="state">保存 turn / health / location / items</span>
+</div><button onclick="checkZones(['app','game','state'],5)">检查</button><div id="z5" class="answer hidden"></div></section>
+
+<section><h2>6｜BYOK：为什么不共用 Carson 的 Key？</h2><div class="quiz"><button onclick="pick(this,true,6)">✅ 每个玩家用自己的 Key，避免共用秘密和费用额度</button><button onclick="pick(this,false,6)">❌ 把 Carson 的 Key 放进 GitHub 最方便</button></div><div class="warn">API Key 不能进入 GitHub、README、截图、日志或群聊。</div></section>
+
+<section><h2>7｜安全分类</h2><div class="grid2"><div class="zone" data-zone="safe"><div class="zone-title">✅ 可以</div></div><div class="zone" data-zone="unsafe"><div class="zone-title">❌ 不可以</div></div></div><div class="bank">
+<span class="drag" draggable="true" data-answer="safe">Masked Input 输入 Key</span><span class="drag" draggable="true" data-answer="safe">只在当前运行期间使用</span><span class="drag" draggable="true" data-answer="unsafe">写进 README.md</span><span class="drag" draggable="true" data-answer="unsafe">Commit 到 GitHub</span><span class="drag" draggable="true" data-answer="unsafe">打印到日志</span><span class="drag" draggable="true" data-answer="unsafe">发到班级群</span>
+</div><button onclick="checkZones(['safe','unsafe'],7)">检查</button><div id="z7" class="answer hidden"></div></section>
+
+<section><h2>8｜Test Connection 模拟器</h2><div class="grid2"><div class="panel"><label>Provider</label><select><option>Demo AI Provider</option></select><label>API Key（课堂模拟，不会发送）</label><input id="key" type="password" placeholder="例如 demo-12345"><button onclick="testKey()">Test Connection</button><div id="conn" class="conn">等待测试。</div></div><div><div class="vocab"><b>Test Connection</b><span>测试连接</span><small>检查 Key 能不能连接 Provider，还不是生成剧情。</small></div><div class="vocab" style="margin-top:10px"><b>Request → Response</b><span>请求 → 响应</span><small>真实项目会发一个很小的测试请求。</small></div></div></div><button onclick="done(8)">我理解 Test Connection</button></section>
+
+<section><h2>9｜连接失败不等于项目坏了</h2><div class="grid3"><div class="panel"><b style="color:var(--r)">Invalid Key</b><p>Key 输错、过期或没权限。</p></div><div class="panel"><b style="color:var(--y)">Timeout</b><p>等待太久没有回复。</p></div><div class="panel"><b style="color:var(--u)">Rate Limit</b><p>短时间请求太多。</p></div></div><div class="quiz"><button onclick="pick(this,true,9)">✅ 程序应该显示清楚错误</button><button onclick="pick(this,false,9)">❌ 一失败就让程序崩溃</button></div></section>
+
+<section><h2>10｜今天到哪里为止？</h2><div class="code">玩家输入自己的 Key
+        ↓
+Test Connection
+        ↓
+连接成功
+        ↓
+开始游戏
+        ↓
+玩家选择
+        ↓
+Game State 更新
+
+下一课才加入：
+Game State + Player Choice → AI Request → AI Response</div><button onclick="done(10)">我知道今天不做 AI 剧情</button></section>
+
+<section><h2>11｜12项测试矩阵</h2><div class="code">T01 Start → Turn = 1
+T02 Start → Health = 100
+T03 A → Items 有 silver_key
+T04 B → Location = basement
+T05 B → Health -20
+T06 C → Location = laboratory
+T07 A/B/C → Turn +1
+T08 Restart → 四项 State 恢复
+T09 Missing Key → Missing Key
+T10 短 Key → Invalid Key
+T11 Demo Key → Connection OK
+T12 staged diff → 没有真实 API Key</div><button onclick="done(11)">我完成测试设计</button></section>
+
+<section><h2>12｜Git 7步</h2><div class="code">1. cd ~/Desktop/ai-text-adventure
+2. pwd
+3. git status
+4. git add game_state.py app.py game.py templates/index.html
+5. git diff --staged
+6. git commit -m "添加 Game State 与 BYOK 连接基础"
+7. git push</div><div class="warn">第5步特别检查：有没有真实 API Key。</div><button onclick="done(12)">我理解 Git 7步</button></section>
+
+<section class="real"><h2>13｜真实项目验收</h2>
+<label><input class="rc" type="checkbox"> 能解释 State / Initialize / Reset</label><label><input class="rc" type="checkbox"> game_state.py 有四项 State</label><label><input class="rc" type="checkbox"> A / B / C 可以改变 State</label><label><input class="rc" type="checkbox"> Restart 真正恢复状态</label><label><input class="rc" type="checkbox"> 能解释 BYOK / API / API Key / Provider</label><label><input class="rc" type="checkbox"> 页面有 Masked API Key 输入框</label><label><input class="rc" type="checkbox"> Test Connection 有反馈</label><label><input class="rc" type="checkbox"> 能解释 Invalid Key / Timeout / Rate Limit</label><label><input class="rc" type="checkbox"> Key 没进 GitHub / README / 日志</label><label><input class="rc" type="checkbox"> 12项测试已检查</label><label><input class="rc" type="checkbox"> git diff --staged 已人工检查</label><label><input class="rc" type="checkbox"> Commit / Push 完成</label>
+<button onclick="checkReal()">验收90分钟课堂</button><div id="realAns" class="answer hidden"></div></section>
+
+<section><h2>🏁 成绩板</h2><div class="score"><div><b id="score">0</b>完成阶段</div><div><b>4</b>State 项目</div><div><b>12</b>关键新词</div><div><b id="statusText">学习中</b>状态</div></div><div class="rule">程序保存事实；玩家保护自己的 Key；下一阶段才让 AI 参与剧情。</div></section>
+<section id="summary" class="hidden"><h2>学习总结</h2><div class="code">Game State = 游戏当前事实
+Initialize = 第一次建立初始状态
+Reset = 玩过以后恢复初始状态
+BYOK = 每个玩家使用自己的 API Key
+API Key = Secret
+Provider = AI API 服务提供商
+Request = 请求
+Response = 响应
+Test Connection = 先验证连接
+Timeout / Rate Limit / Invalid Key = 常见错误
+
+下一课：
+Game State + Player Choice → AI Request → AI Response</div></section>
+</main>
+<script>
+let completed=new Set(),state={turn:1,health:100,location:'entrance',items:[]},dragged=null;const total=14;
+function update(){document.getElementById('bar').style.width=(completed.size/total*100)+'%';document.getElementById('score').textContent=completed.size;if(completed.size===total){statusText.textContent='完成';statusText.style.color='var(--g)'}}
+function done(n){completed.add(n);update()}
+function pick(el,ok,n){el.classList.add(ok?'correct':'wrong');if(ok)done(n)}
+function render(){turn.textContent=state.turn;health.textContent=state.health;location.textContent=state.location;items.textContent=state.items.length?state.items.join(', '):'empty'}
+function act(t){if(t==='box'){if(!state.items.includes('silver_key'))state.items.push('silver_key');state.turn++;story.textContent='你找到一把 silver_key。';log.textContent='items + silver_key；turn +1'}else if(t==='basement'){state.location='basement';state.health=Math.max(0,state.health-20);state.turn++;story.textContent='你进入地下室，Health -20。';log.textContent='location → basement；health -20；turn +1'}else{state.location='laboratory';state.turn++;story.textContent='你进入实验室。';log.textContent='location → laboratory；turn +1'}render()}
+function restart(){state={turn:1,health:100,location:'entrance',items:[]};story.textContent='你站在废弃魔法学院入口。';log.textContent='Restart：四项 State 恢复初始值。';render()}
+document.querySelectorAll('.drag').forEach(c=>{c.ondragstart=()=>dragged=c;c.onclick=()=>dragged=c});
+document.querySelectorAll('.zone').forEach(z=>{z.ondragover=e=>e.preventDefault();z.ondrop=e=>{e.preventDefault();if(dragged){z.appendChild(dragged);dragged=null}};z.onclick=e=>{if(dragged&&(e.target===z||e.target.classList.contains('zone-title'))){z.appendChild(dragged);dragged=null}}});
+function checkZones(names,n){let all=[];names.forEach(name=>all.push(...document.querySelectorAll('[data-zone="'+name+'"] .drag')));let ok=0;all.forEach(c=>{let good=c.closest('.zone').dataset.zone===c.dataset.answer;c.classList.add(good?'correct':'wrong');if(good)ok++});let box=document.getElementById('z'+n);box.classList.remove('hidden');box.textContent='正确 '+ok+'/'+all.length;if(all.length&&ok===all.length)done(n)}
+function testKey(){let v=document.getElementById('key').value.trim();if(!v){conn.textContent='❌ Missing Key：还没有输入 Key。';conn.style.color='var(--r)'}else if(v.length<6){conn.textContent='❌ Invalid Key（模拟）：Key 太短。';conn.style.color='var(--r)'}else{conn.textContent='✅ Connection OK（课堂模拟）';conn.style.color='var(--g)'}}
+function checkReal(){let a=[...document.querySelectorAll('.rc')],c=a.filter(x=>x.checked).length;realAns.classList.remove('hidden');realAns.textContent=c===a.length?'✅ 90分钟课堂验收通过。':'目前完成 '+c+'/'+a.length+' 项。';if(c===a.length)done(13)}
+function showSummary(){summary.classList.remove('hidden');summary.scrollIntoView({behavior:'smooth'})}
+render();update();
+</script></body></html>
